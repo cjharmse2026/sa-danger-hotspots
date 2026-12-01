@@ -1,0 +1,91 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>SA Danger Hotspots - LIVE</title>
+<link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css"/>
+<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
+<style>
+*{box-sizing:border-box}body{margin:0;font-family:system-ui,sans-serif;background:#0f1115;color:#fff}
+header{padding:12px 14px;background:#161a22;position:sticky;top:0;z-index:10}
+h1{margin:0;font-size:20px}h1 span{color:#ff3b30}
+p{margin:4px 0 0;color:#aaa;font-size:13px}
+#map{height:52vh;width:100%}
+.controls{padding:12px;display:flex;gap:8px;flex-wrap:wrap;background:#161a22}
+select,input,button{padding:11px;border-radius:10px;border:1px solid #333;background:#222;color:#fff;font-size:15px}
+button{background:#ff3b30;border:none;font-weight:700;flex:1}
+#list{padding:12px}
+.card{background:#1c212b;border-radius:12px;padding:12px;margin-bottom:10px;border-left:4px solid #ff3b30}
+.card b{font-size:16px}.meta{color:#aaa;font-size:12px}
+.vote{display:flex;gap:8px;margin-top:8px}
+.vote button{background:#2a2f3a;padding:8px;flex:1}
+.live{color:#00e676;font-size:12px}
+</style>
+</head>
+<body>
+<header><h1>🚨 SA <span>Danger Hotspots</span> <span class="live">● LIVE</span></h1><p>Tap map to report • Everyone in SA sees it instantly</p></header>
+<div id="map"></div>
+<div class="controls">
+<select id="type"><option value="danger">🚨 Danger</option><option value="again">🔁 Happened Again</option><option value="reports">📢 Reports</option></select>
+<input id="title" placeholder="What happened? e.g. Robbery at robots" style="flex:2;min-width:180px">
+<button onclick="addPin()">+ Add Pin at Centre</button>
+</div>
+<div id="list"></div>
+<script>
+const firebaseConfig = {
+  apiKey: "AIzaSyAN8WYizOpBFJGt27FgcqpaANRANAJ1I-k",
+  authDomain: "sa-danger-hotspots.firebaseapp.com",
+  projectId: "sa-danger-hotspots",
+  storageBucket: "sa-danger-hotspots.firebasestorage.app",
+  messagingSenderId: "925233010598",
+  appId: "1:925233010598:web:5ba40a5a5711cf7076e167",
+  measurementId: "G-4RHXDFCTPM"
+};
+firebase.initializeApp(firebaseConfig);
+const db = firebase.firestore();
+const map = L.map('map').setView([-24.65, 30.32], 12);
+L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png',{maxZoom:19}).addTo(map);
+let markers = {};
+let tempMarker = null;
+map.on('click', e => {
+  if(tempMarker) map.removeLayer(tempMarker);
+  tempMarker = L.marker(e.latlng).addTo(map).bindPopup("New pin here - fill form below").openPopup();
+  window._lat = e.latlng.lat; window._lng = e.latlng.lng;
+});
+async function addPin(){
+  const title = document.getElementById('title').value.trim();
+  const type = document.getElementById('type').value;
+  if(!title) return alert("Type what happened first");
+  const lat = window._lat || map.getCenter().lat;
+  const lng = window._lng || map.getCenter().lng;
+  await db.collection('pins').add({title, type, lat, lng, votes: 1, createdAt: firebase.firestore.FieldValue.serverTimestamp()});
+  document.getElementById('title').value = "";
+  if(tempMarker){ map.removeLayer(tempMarker); tempMarker=null; }
+  alert("Published LIVE! Everyone sees it now.");
+}
+db.collection('pins').orderBy('createdAt','desc').onSnapshot(snap => {
+  const list = document.getElementById('list');
+  list.innerHTML = "";
+  Object.values(markers).forEach(m=>map.removeLayer(m)); markers={};
+  snap.forEach(doc => {
+    const d = doc.data();
+    const id = doc.id;
+    const color = d.type==='danger' ? '#ff3b30' : d.type==='again' ? '#ff9500' : '#007aff';
+    const m = L.circleMarker([d.lat,d.lng],{radius:10,color:color,fillColor:color,fillOpacity:0.9}).addTo(map);
+    m.bindPopup(`<b>${d.title}</b><br>${d.type} • ${d.votes||0} confirms`);
+    markers[id]=m;
+    const div = document.createElement('div');
+    div.className='card'; div.style.borderLeftColor=color;
+    div.innerHTML = `<b>${d.title}</b><div class="meta">${d.type} • ${d.votes||0} people confirmed • ${d.lat.toFixed(4)}, ${d.lng.toFixed(4)}</div><div class="vote"><button onclick="vote('${id}',${d.votes||0})">👍 Confirm (${d.votes||0})</button><button onclick="fly(${d.lat},${d.lng})">📍 View on Map</button></div>`;
+    list.appendChild(div);
+  });
+  if(snap.empty) list.innerHTML = "<p style='color:#aaa'>No pins yet. Be the first to report in Tubatse!</p>";
+});
+async function vote(id, cur){ await db.collection('pins').doc(id).update({votes: cur+1}); }
+function fly(lat,lng){ map.flyTo([lat,lng],15); window.scrollTo({top:0,behavior:'smooth'}); }
+</script>
+</body>
+</html>
