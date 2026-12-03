@@ -16,7 +16,7 @@ body{background:#0f172a;color:#fff;height:100vh;overflow:hidden}
 .pills::-webkit-scrollbar{display:none}
 .pill{background:#1e293b;border:1px solid #334155;color:#e2e8f0;padding:8px 14px;border-radius:999px;font-size:13px;white-space:nowrap;cursor:pointer}
 .pill.active{background:#3b82f6;border-color:#3b82f6;color:#fff;font-weight:600}
-.bottom{position:absolute;bottom:0;left:0;right:0;z-index:1000;background:#1e293b;border-top-left-radius:20px;border-top-right-radius:20px;padding:16px 16px 8px;box-shadow:0 -4px 20px rgba(0,0,0,.5);max-height:70vh;overflow-y:auto}
+.bottom{position:absolute;bottom:0;left:0;right:0;z-index:1000;background:#1e293b;border-top-left-radius:20px;border-top-right-radius:20px;padding:16px 16px 8px;box-shadow:0 -4px 20px rgba(0,0,0,.5);max-height:75vh;overflow-y:auto}
 .handle{width:40px;height:4px;background:#475569;border-radius:2px;margin:0 auto 12px}
 .place{display:flex;justify-content:space-between;align-items:flex-start}
 .place h2{font-size:20px;margin-bottom:4px}
@@ -50,6 +50,19 @@ body{background:#0f172a;color:#fff;height:100vh;overflow:hidden}
 .filters{display:flex;gap:8px;margin:12px 0}
 .fbtn{background:#334155;border:none;color:#fff;padding:8px 14px;border-radius:999px;font-size:13px}
 .seeall{width:100%;padding:14px;border-radius:999px;background:#334155;border:none;color:#fff;font-size:16px;margin:12px 0}
+.contrib-top{display:flex;gap:8px;overflow-x:auto;padding:10px 0}
+.ctop{min-width:70px;text-align:center;background:#334155;border-radius:14px;padding:10px 6px;font-size:12px;cursor:pointer}
+.ctop span{font-size:22px;display:block;margin-bottom:4px}
+.badge{background:#1e293b;border:1px solid #334155;border-radius:16px;padding:16px;margin:12px 0;position:relative}
+.badge h3{font-size:18px;margin-bottom:6px}
+.badge p{color:#94a3b8;font-size:13px;margin-bottom:10px}
+.badge-row{display:flex;justify-content:space-between;padding:10px 0;border-bottom:1px solid #334155;font-size:14px}
+.rate{background:#1e293b;border-radius:16px;padding:14px;margin:12px 0}
+.rate h3{font-size:17px}
+.rate p{color:#94a3b8;font-size:13px;margin:4px 0 10px}
+.stars{font-size:28px;color:#475569;letter-spacing:4px;cursor:pointer}
+.stars span.active{color:#facc15}
+.skip{color:#67e8f9;font-size:14px;float:right;cursor:pointer}
 </style>
 </head>
 <body>
@@ -99,14 +112,35 @@ body{background:#0f172a;color:#fff;height:100vh;overflow:hidden}
     </div>
     <h2 style="font-size:22px;margin:10px 0 4px">Your recent places</h2>
     <p style="color:#94a3b8;font-size:14px">From your Maps history and saves</p>
-    <div class="filters">
-      <span style="font-size:20px">🔍</span>
-      <button class="fbtn" onclick="filterRecent('saved')">Saved ▼</button>
-      <button class="fbtn" onclick="filterRecent('area')">Area ▼</button>
-      <button class="fbtn" onclick="filterRecent('cat')">Category ▼</button>
-    </div>
+    <div class="filters"><span style="font-size:20px">🔍</span><button class="fbtn" onclick="filterRecent('saved')">Saved ▼</button><button class="fbtn" onclick="filterRecent('area')">Area ▼</button><button class="fbtn" onclick="filterRecent('cat')">Category ▼</button></div>
     <div id="recentList"></div>
     <button class="seeall" onclick="seeAll()">See all</button>
+  </div>
+  <div id="contribView" style="display:none">
+    <h2 style="font-size:26px">Contribute</h2>
+    <div style="display:flex;gap:12px;align-items:center;margin:10px 0"><div style="width:44px;height:44px;border-radius:50%;background:#334155;display:flex;align-items:center;justify-content:center">👤</div><div><h3>Christiaan Harmse</h3><p style="color:#94a3b8;font-size:13px">Local Guide Level 1</p></div><span style="margin-left:auto">›</span></div>
+    <p style="color:#94a3b8;font-size:13px">15 points to next level</p>
+    <div class="contrib-top">
+      <div class="ctop" onclick="addPin()"><span>➕</span>Add place</div>
+      <div class="ctop" onclick="addPin()"><span>✏️</span>Update place</div>
+      <div class="ctop" onclick="addReview()"><span>✍️</span>Add review</div>
+      <div class="ctop" onclick="addPhoto()"><span>📷</span>Add photo</div>
+      <div class="ctop" onclick="addPin()"><span>🚧</span>Update road</div>
+    </div>
+    <div class="badge">
+      <h3>Earn your New Contributor badge</h3>
+      <p>Get started by making these simple updates</p>
+      <div class="badge-row" onclick="addPhoto()">📷 Add 2 photos <span>0/2 ›</span></div>
+      <div class="badge-row" onclick="addReview()">✍️ Add 2 reviews <span>0/2 ›</span></div>
+      <div class="badge-row" onclick="answerQ()">❓ Answer 2 questions <span>0/2 ›</span></div>
+    </div>
+    <p style="color:#94a3b8;font-size:13px;margin:10px 0">Places are based on your recent visits, location, and more</p>
+    <div id="rateList"></div>
+    <div class="badge" style="text-align:center">
+      <div style="font-size:36px">💬❓</div>
+      <h3>Answer simple yes/no questions to help others</h3>
+      <button class="btn btn-blue" style="width:100%;margin-top:10px" onclick="answerQ()">Start</button>
+    </div>
   </div>
   <div class="nav">
     <div class="active" onclick="nav(this,'explore')"><span>🧭</span>Explore</div>
@@ -121,6 +155,7 @@ L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png',{maxZoom:19}).a
 let pins=JSON.parse(localStorage.getItem('pins')||'[]');
 let favs=JSON.parse(localStorage.getItem('favs')||'[]');
 let visited=JSON.parse(localStorage.getItem('visited')||'[]');
+let ratings=JSON.parse(localStorage.getItem('ratings')||'{}');
 let home=localStorage.getItem('home')||'', work=localStorage.getItem('work')||'';
 let cat='all', selected=null, myPos=null, recentFilter='all';
 let police=[
@@ -146,6 +181,107 @@ let police=[
  {name:"Paarl SAPS",lat:-33.734,lng:18.962,addr:"Paarl",phone:"0213580000",cat:"Police"},
  {name:"George SAPS",lat:-33.963,lng:22.461,addr:"George",phone:"0443580000",cat:"Police"},
  {name:"Durban Central SAPS",lat:-29.8587,lng:31.0218,addr:"Durban Central",phone:"0313580000",cat:"Police"},
+ {name:"Pietermaritzburg SAPS",lat:-29.6006,lng:30.3794,addr:"Pietermaritzburg",phone:"0333580000",cat:"Police"},
+ {name:"Umhlanga SAPS",lat:-29.724,lng:31.086,addr:"Umhlanga",phone:"0313580000",cat:"Police"},
+ {name:"Richards Bay SAPS",lat:-28.781,lng:32.038,addr:"Richards Bay",phone:"0353580000",cat:"Police"},
+ {name:"Port Elizabeth Central SAPS",lat:-33.9608,lng:25.6022,addr:"Gqeberha",phone:"0413580000",cat:"Police"},
+ {name:"East London SAPS",lat:-33.0153,lng:27.9116,addr:"East London",phone:"0433580000",cat:"Police"},
+ {name:"Mthatha SAPS",lat:-31.588,lng:28.784,addr:"Mthatha",phone:"0473580000",cat:"Police"},
+ {name:"Bloemfontein Central SAPS",lat:-29.118,lng:26.214,addr:"Bloemfontein",phone:"0513580000",cat:"Police"},
+ {name:"Welkom SAPS",lat:-27.978,lng:26.727,addr:"Welkom",phone:"0573580000",cat:"Police"},
+ {name:"Mbombela SAPS",lat:-25.4753,lng:30.9694,addr:"Mbombela",phone:"0133580000",cat:"Police"},
+ {name:"White River SAPS",lat:-25.3333,lng:31.0167,addr:"White River",phone:"0133580000",cat:"Police"},
+ {name:"Barberton SAPS",lat:-25.7833,lng:31.05,addr:"Barberton",phone:"0133580000",cat:"Police"},
+ {name:"Komatipoort SAPS",lat:-25.4333,lng:31.9833,addr:"Komatipoort",phone:"0133580000",cat:"Police"},
+ {name:"Hazyview SAPS",lat:-25.05,lng:31.1333,addr:"Hazyview",phone:"0133580000",cat:"Police"},
+ {name:"Witbank SAPS",lat:-25.87,lng:29.23,addr:"Witbank",phone:"0133580000",cat:"Police"},
+ {name:"Polokwane SAPS",lat:-23.9045,lng:29.4689,addr:"Polokwane",phone:"0153580000",cat:"Police"},
+ {name:"Tzaneen SAPS",lat:-23.833,lng:30.166,addr:"Tzaneen",phone:"0153580000",cat:"Police"},
+ {name:"Thohoyandou SAPS",lat:-22.97,lng:30.48,addr:"Thohoyandou",phone:"0153580000",cat:"Police"},
+ {name:"Rustenburg SAPS",lat:-25.6667,lng:27.25,addr:"Rustenburg",phone:"0143580000",cat:"Police"},
+ {name:"Mahikeng SAPS",lat:-25.865,lng:25.64,addr:"Mahikeng",phone:"0183580000",cat:"Police"},
+ {name:"Klerksdorp SAPS",lat:-26.87,lng:26.67,addr:"Klerksdorp",phone:"0183580000",cat:"Police"},
+ {name:"Kimberley SAPS",lat:-28.7282,lng:24.7499,addr:"Kimberley",phone:"0533580000",cat:"Police"},
+ {name:"Upington SAPS",lat:-28.447,lng:21.256,addr:"Upington",phone:"0543580000",cat:"Police"}
+];
+let ratePlaces=[
+ {name:"Siesta Guesthouse",sub:"You are here now",icon:"🏠"},
+ {name:"Sasol Lyttelton Manor",sub:"You visited today",icon:"⛽"},
+ {name:"Uysave Danville",sub:"You visited 2 days ago",icon:"🏠"},
+ {name:"Benfica residential complex",sub:"You visited 4 days ago",icon:"🏢"},
+ {name:"Engen Lyttelton Motors",sub:"You got directions 2 days ago",icon:"⛽"}
+];
+function dist(a,b,c,d){let R=6371,dr=(c-a)*Math.PI/180,dl=(d-b)*Math.PI/180,x=Math.sin(dr/2)**2+Math.cos(a*Math.PI/180)*Math.cos(c*Math.PI/180)*Math.sin(dl/2)**2;return (R*2*Math.atan2(Math.sqrt(x),Math.sqrt(1-x))).toFixed(1).replace('.',',')+' km';}
+function showPolice(p){
+  selected=p;
+  visited.unshift({name:p.name,lat:p.lat,lng:p.lng,time:new Date().toLocaleString(),cat:p.cat||'Police',icon:'🚓'});
+  localStorage.setItem('visited',JSON.stringify(visited.slice(0,50)));
+  document.getElementById('pName').textContent=p.name;
+  document.getElementById('pAddr').textContent=p.addr;
+  document.getElementById('pDist').textContent=myPos?dist(myPos.lat,myPos.lng,p.lat,p.lng):'1,9 km';
+  document.getElementById('homeView').style.display='none';
+  document.getElementById('youView').style.display='none';
+  document.getElementById('contribView').style.display='none';
+  document.getElementById('policeView').classList.add('show');
+  map.setView([p.lat,p.lng],15);
+}
+function closePolice(){document.getElementById('homeView').style.display='block';document.getElementById('policeView').classList.remove('show');selected=null;}
+function directions(){if(selected)window.open(`https://www.google.com/maps/dir/?api=1&destination=${selected.lat},${selected.lng}`);}
+function call(){if(selected)window.location.href=`tel:${selected.phone}`;}
+function share(){if(selected&&navigator.share)navigator.share({title:selected.name,text:selected.addr,url:`https://www.google.com/maps/search/?api=1&query=${selected.lat},${selected.lng}`});else alert(selected.name+' - '+selected.addr);}
+function fav(){if(!selected)return;if(!favs.find(f=>f.name===selected.name)){favs.push(selected);localStorage.setItem('favs',JSON.stringify(favs));alert('Saved to Favorites!');renderRecent();}}
+function setPlace(t){let v=prompt('Enter '+t+' address:','');if(!v)return;if(t==='Home'){home=v;localStorage.setItem('home',v);document.getElementById('homeName').textContent=v;document.getElementById('homeSub').textContent='Home';}else{work=v;localStorage.setItem('work',v);document.getElementById('workName').textContent=v;document.getElementById('workSub').textContent='Work';}}
+function renderRecent(){
+  let list=document.getElementById('recentList');
+  let items=[...visited,...pins.map(p=>({name:p.text,cat:p.cat,icon:p.cat==='danger'?'🔴':p.cat==='safe'?'🟢':'🎉',time:'Saved'}))];
+  if(recentFilter==='saved')items=favs.map(f=>({name:f.name,cat:'Police',icon:'🚓',time:'Saved'}));
+  if(!items.length){list.innerHTML='<p style="color:#94a3b8;padding:10px 0">No recent places yet - tap a police station or add a pin</p>';return;}
+  list.innerHTML=items.slice(0,5).map(v=>`<div class="recent-item" onclick="goPlace('${v.name}')"><div class="thumb">${v.icon||'📍'}</div><div><h3>${v.name}</h3><p>${v.cat||'Place'}<br>${v.time||'Viewed · 2d'}</p></div><button class="book" onclick="event.stopPropagation();favPlace('${v.name}')">🔖</button><span style="font-size:20px">⋮</span></div>`).join('');
+}
+function goPlace(n){let p=police.find(x=>x.name===n);if(p)showPolice(p);}
+function favPlace(n){let p=police.find(x=>x.name===n)||{name:n,lat:-25.861,lng:28.186,addr:n,phone:"0126640000"};if(!favs.find(f=>f.name===n)){favs.push(p);localStorage.setItem('favs',JSON.stringify(favs));alert('Saved!');renderRecent();}}
+function filterRecent(f){recentFilter=f;renderRecent();}
+function seeAll(){alert(visited.map(v=>v.name).join('\n')||'No places yet');}
+function renderRates(){
+  let list=document.getElementById('rateList');
+  list.innerHTML=ratePlaces.map((r,i)=>`<div class="rate"><div style="display:flex;gap:12px;align-items:center"><div class="thumb">${r.icon}</div><div><h3>${r.name}</h3><p>${r.sub}</p></div><span style="margin-left:auto">⋮</span></div><h3 style="margin-top:10px">Rate this place</h3><div class="stars" id="stars${i}">${[1,2,3,4,5].map(s=>`<span onclick="rate(${i},${s})">☆</span>`).join('')}</div><span class="skip" onclick="skipRate(${i})">Skip</span></div>`).join('');
+}
+function rate(i,s){ratings[ratePlaces[i].name]=s;localStorage.setItem('ratings',JSON.stringify(ratings));let el=document.getElementById('stars'+i);el.innerHTML=[1,2,3,4,5].map(x=>`<span class="${x<=s?'active':''}" onclick="rate(${i},${x})">★</span>`).join('');alert('Rated '+s+' stars!');}
+function skipRate(i){document.getElementById('stars'+i).parentElement.style.opacity='0.5';}
+function addReview(){let n=prompt('Which place?','Siesta Guesthouse');if(!n)return;let r=prompt('Your review:','');if(r)alert('Review saved for '+n);}
+function addPhoto(){alert('Photo upload coming soon - tap + Add Pin to add a place with photo');}
+function answerQ(){let a=confirm('Is this place safe? Yes = OK, No = Cancel');alert(a?'Thanks! Answer saved':'Thanks! Answer saved');}
+function draw(){
+  map.eachLayer(l=>{if(l instanceof L.Marker)map.removeLayer(l)});
+  police.forEach(p=>{
+    if(cat!=='all'&&cat!=='police')return;
+    let m=L.marker([p.lat,p.lng],{icon:L.divIcon({html:'🚓',className:'',iconSize:[28,28]})}).addTo(map);
+    m.on('click',()=>showPolice(p));
+  });
+  pins.forEach((p,i)=>{
+    if(cat!=='all'&&p.cat!==cat)return;
+    let c=p.cat==='danger'?'🔴':p.cat==='safe'?'🟢':p.cat==='police'?'🚓':p.cat==='road'?'🚧':'🎉';
+    L.marker([p.lat,p.lng]).addTo(map).bindPopup(`<b>${c} ${p.cat}</b><br>${p.text}<br><button onclick="del(${i})">Delete</button>`);
+  });
+}
+function filter(c,el){cat=c;document.querySelectorAll('.pill').forEach(x=>x.classList.remove('active'));el.classList.add('active');draw();}
+function nav(el,type){document.querySelectorAll('.nav div').forEach(x=>x.classList.remove('active'));el.classList.add('active');document.getElementById('homeView').style.display='none';document.getElementById('policeView').classList.remove('show');document.getElementById('youView').style.display='none';document.getElementById('contribView').style.display='none';if(type==='you'){document.getElementById('youView').style.display='block';if(home){document.getElementById('homeName').textContent=home;document.getElementById('homeSub').textContent='Home';}if(work){document.getElementById('workName').textContent=work;document.getElementById('workSub').textContent='Work';}renderRecent();}else if(type==='contribute'){document.getElementById('contribView').style.display='block';renderRates();}else{document.getElementById('homeView').style.display='block';}}
+function addPin(){
+  let c=map.getCenter();
+  let t=prompt('What is here?','Danger / Safe / Fun spot');
+  if(!t)return;
+  let cc=prompt('Category? danger / safe / police / road / fun','danger')||'danger';
+  pins.push({lat:c.lat,lng:c.lng,text:t,cat:cc.toLowerCase()});
+  localStorage.setItem('pins',JSON.stringify(pins));draw();
+  document.getElementById('title').textContent=t;
+  document.getElementById('sub').textContent='Pin added! Tap marker to view';
+}
+function del(i){pins.splice(i,1);localStorage.setItem('pins',JSON.stringify(pins));draw();}
+function myLoc(){navigator.geolocation.getCurrentPosition(p=>{myPos={lat:p.coords.latitude,lng:p.coords.longitude};map.setView([p.coords.latitude,p.coords.longitude],15);document.getElementById('title').textContent='Your Location';document.getElementById('sub').textContent='You are here!';});}
+draw();
+</script>
+</body>
+</html>:"Durban Central SAPS",lat:-29.8587,lng:31.0218,addr:"Durban Central",phone:"0313580000",cat:"Police"},
  {name:"Pietermaritzburg SAPS",lat:-29.6006,lng:30.3794,addr:"Pietermaritzburg",phone:"0333580000",cat:"Police"},
  {name:"Umhlanga SAPS",lat:-29.724,lng:31.086,addr:"Umhlanga",phone:"0313580000",cat:"Police"},
  {name:"Richards Bay SAPS",lat:-28.781,lng:32.038,addr:"Richards Bay",phone:"0353580000",cat:"Police"},
