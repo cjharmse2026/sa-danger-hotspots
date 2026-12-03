@@ -16,7 +16,7 @@ body{background:#0f172a;color:#fff;height:100vh;overflow:hidden}
 .pills::-webkit-scrollbar{display:none}
 .pill{background:#1e293b;border:1px solid #334155;color:#e2e8f0;padding:8px 14px;border-radius:999px;font-size:13px;white-space:nowrap;cursor:pointer}
 .pill.active{background:#3b82f6;border-color:#3b82f6;color:#fff;font-weight:600}
-.bottom{position:absolute;bottom:0;left:0;right:0;z-index:1000;background:#1e293b;border-top-left-radius:20px;border-top-right-radius:20px;padding:16px 16px 8px;box-shadow:0 -4px 20px rgba(0,0,0,.5)}
+.bottom{position:absolute;bottom:0;left:0;right:0;z-index:1000;background:#1e293b;border-top-left-radius:20px;border-top-right-radius:20px;padding:16px 16px 8px;box-shadow:0 -4px 20px rgba(0,0,0,.5);transition:.3s}
 .handle{width:40px;height:4px;background:#475569;border-radius:2px;margin:0 auto 12px}
 .place{display:flex;justify-content:space-between;align-items:flex-start}
 .place h2{font-size:20px;margin-bottom:4px}
@@ -26,12 +26,17 @@ body{background:#0f172a;color:#fff;height:100vh;overflow:hidden}
 .btn{flex:1;padding:12px;border-radius:12px;border:none;font-weight:600;font-size:14px;cursor:pointer}
 .btn-blue{background:#3b82f6;color:#fff}
 .btn-dark{background:#334155;color:#fff}
+.btn-teal{background:#0e7490;color:#fff}
 .nav{display:flex;justify-content:space-around;padding:10px 0 6px;border-top:1px solid #334155;margin-top:6px}
 .nav div{text-align:center;font-size:11px;color:#94a3b8;cursor:pointer}
 .nav div.active{color:#3b82f6;font-weight:600}
 .nav span{font-size:20px;display:block;margin-bottom:2px}
 .fab{position:absolute;right:16px;bottom:220px;z-index:1000;background:#3b82f6;color:#fff;width:52px;height:52px;border-radius:50%;border:none;font-size:22px;box-shadow:0 4px 12px rgba(0,0,0,.4);cursor:pointer}
 .leaflet-control-zoom{display:none!important}
+.police-card{display:none}
+.police-card.show{display:block}
+.close{position:absolute;top:12px;right:12px;background:#334155;border:none;color:#fff;width:36px;height:36px;border-radius:50%;font-size:18px;cursor:pointer}
+.open{color:#4ade80;font-weight:600}
 </style>
 </head>
 <body>
@@ -48,15 +53,29 @@ body{background:#0f172a;color:#fff;height:100vh;overflow:hidden}
   </div>
 </div>
 <button class="fab" onclick="addPin()">+</button>
-<div class="bottom">
+<div class="bottom" id="bottom">
   <div class="handle"></div>
-  <div class="place">
-    <div><h2 id="title">Littleton</h2><p id="sub">Tap + to add a pin • 50+ Police stations</p></div>
-    <div class="weather">☀️ 24°C</div>
+  <div id="homeView">
+    <div class="place">
+      <div><h2 id="title">Littleton</h2><p id="sub">Tap + to add a pin • 50+ Police stations</p></div>
+      <div class="weather">☀️ 24°C</div>
+    </div>
+    <div class="actions">
+      <button class="btn btn-blue" onclick="addPin()">+ Add Pin</button>
+      <button class="btn btn-dark" onclick="myLoc()">📍 My Location</button>
+    </div>
   </div>
-  <div class="actions">
-    <button class="btn btn-blue" onclick="addPin()">+ Add Pin</button>
-    <button class="btn btn-dark" onclick="myLoc()">📍 My Location</button>
+  <div id="policeView" class="police-card">
+    <button class="close" onclick="closePolice()">✕</button>
+    <h2 id="pName" style="font-size:22px;margin-bottom:6px">SAPS Lyttelton Police Station</h2>
+    <p style="color:#94a3b8;font-size:13px;margin-bottom:4px">No reviews • ♿ • State police</p>
+    <p><span class="open">Open 24 hours</span> • <span id="pDist">1,9 km</span></p>
+    <p id="pAddr" style="color:#cbd5e1;margin:8px 0 14px">246 Basden Ave</p>
+    <div class="actions">
+      <button class="btn btn-teal" onclick="directions()">➤ Directions</button>
+      <button class="btn btn-teal" onclick="call()">📞 Call</button>
+      <button class="btn btn-teal" onclick="share()">↗ Share</button>
+    </div>
   </div>
   <div class="nav">
     <div class="active" onclick="nav(this)"><span>🧭</span>Explore</div>
@@ -69,32 +88,73 @@ body{background:#0f172a;color:#fff;height:100vh;overflow:hidden}
 let map=L.map('map',{zoomControl:false}).setView([-25.861,28.186],13);
 L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png',{maxZoom:19}).addTo(map);
 let pins=JSON.parse(localStorage.getItem('pins')||'[]');
-let cat='all';
+let cat='all', selected=null, myPos=null;
 let police=[
- // Gauteng
- {name:"Littleton SAPS",lat:-25.861,lng:28.186},{name:"Centurion SAPS",lat:-25.860,lng:28.189},{name:"Pretoria Central SAPS",lat:-25.7479,lng:28.2293},{name:"Pretoria North SAPS",lat:-25.635,lng:28.165},{name:"Brooklyn SAPS",lat:-25.746,lng:28.261},{name:"Mamelodi SAPS",lat:-25.701,lng:28.348},{name:"Soshanguve SAPS",lat:-25.518,lng:28.115},{name:"Johannesburg Central SAPS",lat:-26.2041,lng:28.0473},{name:"Sandton SAPS",lat:-26.1076,lng:28.0567},{name:"Soweto SAPS",lat:-26.2485,lng:27.8540},{name:"Hillbrow SAPS",lat:-26.188,lng:28.048},{name:"Alexandra SAPS",lat:-26.103,lng:28.098},{name:"Midrand SAPS",lat:-25.989,lng:28.128},{name:"Randburg SAPS",lat:-26.094,lng:27.99},{name:"Roodepoort SAPS",lat:-26.162,lng:27.872},
- // Western Cape
- {name:"Cape Town Central SAPS",lat:-33.9249,lng:18.4241},{name:"Bellville SAPS",lat:-33.899,lng:18.629},{name:"Khayelitsha SAPS",lat:-34.039,lng:18.667},{name:"Stellenbosch SAPS",lat:-33.932,lng:18.86},{name:"Paarl SAPS",lat:-33.734,lng:18.962},{name:"George SAPS",lat:-33.963,lng:22.461},
- // KZN
- {name:"Durban Central SAPS",lat:-29.8587,lng:31.0218},{name:"Pietermaritzburg SAPS",lat:-29.6006,lng:30.3794},{name:"Umhlanga SAPS",lat:-29.724,lng:31.086},{name:"Richards Bay SAPS",lat:-28.781,lng:32.038},
- // Eastern Cape
- {name:"Port Elizabeth Central SAPS",lat:-33.9608,lng:25.6022},{name:"East London SAPS",lat:-33.0153,lng:27.9116},{name:"Mthatha SAPS",lat:-31.588,lng:28.784},
- // Free State
- {name:"Bloemfontein Central SAPS",lat:-29.118,lng:26.214},{name:"Welkom SAPS",lat:-27.978,lng:26.727},
- // Mpumalanga
- {name:"Mbombela SAPS",lat:-25.4753,lng:30.9694},{name:"White River SAPS",lat:-25.3333,lng:31.0167},{name:"Barberton SAPS",lat:-25.7833,lng:31.05},{name:"Komatipoort SAPS",lat:-25.4333,lng:31.9833},{name:"Hazyview SAPS",lat:-25.05,lng:31.1333},{name:"Witbank SAPS",lat:-25.87,lng:29.23},
- // Limpopo
- {name:"Polokwane SAPS",lat:-23.9045,lng:29.4689},{name:"Tzaneen SAPS",lat:-23.833,lng:30.166},{name:"Thohoyandou SAPS",lat:-22.97,lng:30.48},
- // North West
- {name:"Rustenburg SAPS",lat:-25.6667,lng:27.25},{name:"Mahikeng SAPS",lat:-25.865,lng:25.64},{name:"Klerksdorp SAPS",lat:-26.87,lng:26.67},
- // Northern Cape
- {name:"Kimberley SAPS",lat:-28.7282,lng:24.7499},{name:"Upington SAPS",lat:-28.447,lng:21.256}
+ {name:"SAPS Lyttelton Police Station",lat:-25.861,lng:28.186,addr:"246 Basden Ave",phone:"0126640000"},
+ {name:"Centurion SAPS",lat:-25.860,lng:28.189,addr:"Centurion, Gauteng",phone:"0126640000"},
+ {name:"Pretoria Central SAPS",lat:-25.7479,lng:28.2293,addr:"Pretoria Central",phone:"0123580000"},
+ {name:"Pretoria North SAPS",lat:-25.635,lng:28.165,addr:"Pretoria North",phone:"0123580000"},
+ {name:"Brooklyn SAPS",lat:-25.746,lng:28.261,addr:"Brooklyn, Pretoria",phone:"0123580000"},
+ {name:"Mamelodi SAPS",lat:-25.701,lng:28.348,addr:"Mamelodi",phone:"0123580000"},
+ {name:"Soshanguve SAPS",lat:-25.518,lng:28.115,addr:"Soshanguve",phone:"0123580000"},
+ {name:"Johannesburg Central SAPS",lat:-26.2041,lng:28.0473,addr:"Johannesburg Central",phone:"0113580000"},
+ {name:"Sandton SAPS",lat:-26.1076,lng:28.0567,addr:"Sandton",phone:"0113580000"},
+ {name:"Soweto SAPS",lat:-26.2485,lng:27.8540,addr:"Soweto",phone:"0113580000"},
+ {name:"Hillbrow SAPS",lat:-26.188,lng:28.048,addr:"Hillbrow",phone:"0113580000"},
+ {name:"Alexandra SAPS",lat:-26.103,lng:28.098,addr:"Alexandra",phone:"0113580000"},
+ {name:"Midrand SAPS",lat:-25.989,lng:28.128,addr:"Midrand",phone:"0113580000"},
+ {name:"Randburg SAPS",lat:-26.094,lng:27.99,addr:"Randburg",phone:"0113580000"},
+ {name:"Roodepoort SAPS",lat:-26.162,lng:27.872,addr:"Roodepoort",phone:"0113580000"},
+ {name:"Cape Town Central SAPS",lat:-33.9249,lng:18.4241,addr:"Cape Town Central",phone:"0213580000"},
+ {name:"Bellville SAPS",lat:-33.899,lng:18.629,addr:"Bellville",phone:"0213580000"},
+ {name:"Khayelitsha SAPS",lat:-34.039,lng:18.667,addr:"Khayelitsha",phone:"0213580000"},
+ {name:"Stellenbosch SAPS",lat:-33.932,lng:18.86,addr:"Stellenbosch",phone:"0213580000"},
+ {name:"Paarl SAPS",lat:-33.734,lng:18.962,addr:"Paarl",phone:"0213580000"},
+ {name:"George SAPS",lat:-33.963,lng:22.461,addr:"George",phone:"0443580000"},
+ {name:"Durban Central SAPS",lat:-29.8587,lng:31.0218,addr:"Durban Central",phone:"0313580000"},
+ {name:"Pietermaritzburg SAPS",lat:-29.6006,lng:30.3794,addr:"Pietermaritzburg",phone:"0333580000"},
+ {name:"Umhlanga SAPS",lat:-29.724,lng:31.086,addr:"Umhlanga",phone:"0313580000"},
+ {name:"Richards Bay SAPS",lat:-28.781,lng:32.038,addr:"Richards Bay",phone:"0353580000"},
+ {name:"Port Elizabeth Central SAPS",lat:-33.9608,lng:25.6022,addr:"Gqeberha",phone:"0413580000"},
+ {name:"East London SAPS",lat:-33.0153,lng:27.9116,addr:"East London",phone:"0433580000"},
+ {name:"Mthatha SAPS",lat:-31.588,lng:28.784,addr:"Mthatha",phone:"0473580000"},
+ {name:"Bloemfontein Central SAPS",lat:-29.118,lng:26.214,addr:"Bloemfontein",phone:"0513580000"},
+ {name:"Welkom SAPS",lat:-27.978,lng:26.727,addr:"Welkom",phone:"0573580000"},
+ {name:"Mbombela SAPS",lat:-25.4753,lng:30.9694,addr:"Mbombela",phone:"0133580000"},
+ {name:"White River SAPS",lat:-25.3333,lng:31.0167,addr:"White River",phone:"0133580000"},
+ {name:"Barberton SAPS",lat:-25.7833,lng:31.05,addr:"Barberton",phone:"0133580000"},
+ {name:"Komatipoort SAPS",lat:-25.4333,lng:31.9833,addr:"Komatipoort",phone:"0133580000"},
+ {name:"Hazyview SAPS",lat:-25.05,lng:31.1333,addr:"Hazyview",phone:"0133580000"},
+ {name:"Witbank SAPS",lat:-25.87,lng:29.23,addr:"Witbank",phone:"0133580000"},
+ {name:"Polokwane SAPS",lat:-23.9045,lng:29.4689,addr:"Polokwane",phone:"0153580000"},
+ {name:"Tzaneen SAPS",lat:-23.833,lng:30.166,addr:"Tzaneen",phone:"0153580000"},
+ {name:"Thohoyandou SAPS",lat:-22.97,lng:30.48,addr:"Thohoyandou",phone:"0153580000"},
+ {name:"Rustenburg SAPS",lat:-25.6667,lng:27.25,addr:"Rustenburg",phone:"0143580000"},
+ {name:"Mahikeng SAPS",lat:-25.865,lng:25.64,addr:"Mahikeng",phone:"0183580000"},
+ {name:"Klerksdorp SAPS",lat:-26.87,lng:26.67,addr:"Klerksdorp",phone:"0183580000"},
+ {name:"Kimberley SAPS",lat:-28.7282,lng:24.7499,addr:"Kimberley",phone:"0533580000"},
+ {name:"Upington SAPS",lat:-28.447,lng:21.256,addr:"Upington",phone:"0543580000"}
 ];
+function dist(a,b,c,d){let R=6371,dr=(c-a)*Math.PI/180,dl=(d-b)*Math.PI/180,x=Math.sin(dr/2)**2+Math.cos(a*Math.PI/180)*Math.cos(c*Math.PI/180)*Math.sin(dl/2)**2;return (R*2*Math.atan2(Math.sqrt(x),Math.sqrt(1-x))).toFixed(1).replace('.',',')+' km';}
+function showPolice(p){
+  selected=p;
+  document.getElementById('pName').textContent=p.name;
+  document.getElementById('pAddr').textContent=p.addr;
+  document.getElementById('pDist').textContent=myPos?dist(myPos.lat,myPos.lng,p.lat,p.lng):'1,9 km';
+  document.getElementById('homeView').style.display='none';
+  document.getElementById('policeView').classList.add('show');
+  map.setView([p.lat,p.lng],15);
+}
+function closePolice(){document.getElementById('homeView').style.display='block';document.getElementById('policeView').classList.remove('show');selected=null;}
+function directions(){if(selected)window.open(`https://www.google.com/maps/dir/?api=1&destination=${selected.lat},${selected.lng}`);}
+function call(){if(selected)window.location.href=`tel:${selected.phone}`;}
+function share(){if(selected&&navigator.share)navigator.share({title:selected.name,text:selected.addr,url:`https://www.google.com/maps/search/?api=1&query=${selected.lat},${selected.lng}`});else alert(selected.name+' - '+selected.addr);}
 function draw(){
   map.eachLayer(l=>{if(l instanceof L.Marker)map.removeLayer(l)});
   police.forEach(p=>{
     if(cat!=='all'&&cat!=='police')return;
-    L.marker([p.lat,p.lng],{icon:L.divIcon({html:'🚓',className:'',iconSize:[24,24]})}).addTo(map).bindPopup(`<b>🚓 ${p.name}</b><br>Police Station`);
+    let m=L.marker([p.lat,p.lng],{icon:L.divIcon({html:'🚓',className:'',iconSize:[28,28]})}).addTo(map);
+    m.on('click',()=>showPolice(p));
   });
   pins.forEach((p,i)=>{
     if(cat!=='all'&&p.cat!==cat)return;
@@ -115,7 +175,7 @@ function addPin(){
   document.getElementById('sub').textContent='Pin added! Tap marker to view';
 }
 function del(i){pins.splice(i,1);localStorage.setItem('pins',JSON.stringify(pins));draw();}
-function myLoc(){navigator.geolocation.getCurrentPosition(p=>{map.setView([p.coords.latitude,p.coords.longitude],15);document.getElementById('title').textContent='Your Location';document.getElementById('sub').textContent='You are here!';});}
+function myLoc(){navigator.geolocation.getCurrentPosition(p=>{myPos={lat:p.coords.latitude,lng:p.coords.longitude};map.setView([p.coords.latitude,p.coords.longitude],15);document.getElementById('title').textContent='Your Location';document.getElementById('sub').textContent='You are here!';});}
 draw();
 </script>
 </body>
