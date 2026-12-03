@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>SA Danger Hotspots - LIVE V2</title>
+<title>SA Danger Hotspots - LIVE V3</title>
 <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css"/>
 <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
@@ -28,7 +28,7 @@ button{background:#ff3b30;border:none;font-weight:700;flex:1}
 </style>
 </head>
 <body>
-<header><h1>🚨 SA <span>Danger Hotspots</span> <span class="live">● LIVE V2</span></h1><p>Tap map to report • Everyone in SA sees it instantly</p></header>
+<header><h1>🚨 SA <span>Danger Hotspots</span> <span class="live">● LIVE V3</span></h1><p>Tap map to report • Everyone in SA sees it instantly</p></header>
 <div id="map"></div>
 <div class="legend">
 <span>🚨 Hijacking</span><span>💥 Crime</span><span>🚧 Pothole</span><span>✊ Protest</span><span>🚗 Accident</span><span>⚠️ Other</span>
@@ -109,11 +109,11 @@ function renderPins(){
     const cat = CATS[d.type] || CATS.other;
     const color = cat.color;
     const m = L.circleMarker([d.lat,d.lng],{radius:11,color:color,fillColor:color,fillOpacity:0.9}).addTo(map);
-    m.bindPopup(`<b>${d.title}</b><br>${cat.label} • ${d.votes||0} confirms`);
+    m.bindPopup(`<b>${d.title}</b><br>${cat.label} • ${d.votes||0} confirms<br><button onclick="deletePin('${id}')" style="background:#ff3b30;color:#fff;border:none;padding:8px;border-radius:8px;margin-top:6px">🗑️ Delete this pin</button>`);
     markers[id]=m;
     const div = document.createElement('div');
     div.className='card'; div.style.borderLeftColor=color;
-    div.innerHTML = `<b>${d.title}</b><div class="meta">${cat.label} • ${d.votes||0} people confirmed • ${d.lat.toFixed(4)}, ${d.lng.toFixed(4)}</div><div class="vote"><button onclick="vote('${id}',${d.votes||0})">👍 Confirm (${d.votes||0})</button><button onclick="fly(${d.lat},${d.lng})">📍 View on Map</button></div>`;
+    div.innerHTML = `<b>${d.title}</b><div class="meta">${cat.label} • ${d.votes||0} people confirmed • ${d.lat.toFixed(4)}, ${d.lng.toFixed(4)}</div><div class="vote"><button onclick="vote('${id}',${d.votes||0})">👍 Confirm (${d.votes||0})</button><button onclick="fly(${d.lat},${d.lng})">📍 View on Map</button><button onclick="deletePin('${id}')" style="background:#ff3b30">🗑️ Delete</button></div>`;
     list.appendChild(div);
   });
   if(shown===0) list.innerHTML = "<p style='color:#aaa'>No pins in this category yet. Be the first!</p>";
@@ -124,6 +124,13 @@ db.collection('pins').orderBy('createdAt','desc').onSnapshot(snap => {
   renderPins();
 });
 async function vote(id, cur){ await db.collection('pins').doc(id).update({votes: cur+1}); }
+async function deletePin(id){
+  const pass = prompt("Enter delete password:");
+  if(pass !== "1992Feb01"){ alert("Wrong password! Only owner can delete."); return; }
+  if(!confirm("Delete this pin for everyone?")) return;
+  await db.collection('pins').doc(id).delete();
+  alert("Deleted!");
+}
 function getLocation(){
   if(!navigator.geolocation) return alert("GPS not supported on this phone");
   navigator.geolocation.getCurrentPosition(pos => {
