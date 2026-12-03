@@ -2,149 +2,98 @@
 <html lang="en">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>SA Danger Hotspots - LIVE V3</title>
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>SA Danger Hotspots</title>
 <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css"/>
-<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
-<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
-<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
 <style>
-*{box-sizing:border-box}body{margin:0;font-family:system-ui,sans-serif;background:#0f1115;color:#fff}
-header{padding:12px 14px;background:#161a22;position:sticky;top:0;z-index:10}
-h1{margin:0;font-size:20px}h1 span{color:#ff3b30}
-p{margin:4px 0 0;color:#aaa;font-size:13px}
-#map{height:52vh;width:100%}
-.controls{padding:12px;display:flex;gap:8px;flex-wrap:wrap;background:#161a22}
-select,input,button{padding:11px;border-radius:10px;border:1px solid #333;background:#222;color:#fff;font-size:15px}
-button{background:#ff3b30;border:none;font-weight:700;flex:1}
-#list{padding:12px}
-.card{background:#1c212b;border-radius:12px;padding:12px;margin-bottom:10px;border-left:4px solid #ff3b30}
-.card b{font-size:16px}.meta{color:#aaa;font-size:12px}
-.vote{display:flex;gap:8px;margin-top:8px}
-.vote button{background:#2a2f3a;padding:8px;flex:1}
-.live{color:#00e676;font-size:12px}
-.legend{display:flex;gap:6px;flex-wrap:wrap;padding:8px 12px;background:#161a22;font-size:12px}
-.legend span{background:#222;padding:5px 8px;border-radius:20px}
+*{margin:0;padding:0;box-sizing:border-box;font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,sans-serif}
+body{background:#0f172a;color:#fff;height:100vh;overflow:hidden}
+#map{position:absolute;top:0;left:0;right:0;bottom:0;z-index:1}
+.top{position:absolute;top:0;left:0;right:0;z-index:1000;padding:12px;background:linear-gradient(180deg,rgba(15,23,42,.95),rgba(15,23,42,.7),transparent)}
+.search{background:#1e293b;border-radius:999px;display:flex;align-items:center;padding:10px 16px;gap:10px;border:1px solid #334155}
+.search input{flex:1;background:transparent;border:none;color:#fff;font-size:15px;outline:none}
+.search input::placeholder{color:#94a3b8}
+.pills{display:flex;gap:8px;overflow-x:auto;padding:12px 0 4px;scrollbar-width:none}
+.pills::-webkit-scrollbar{display:none}
+.pill{background:#1e293b;border:1px solid #334155;color:#e2e8f0;padding:8px 14px;border-radius:999px;font-size:13px;white-space:nowrap;cursor:pointer}
+.pill.active{background:#3b82f6;border-color:#3b82f6;color:#fff;font-weight:600}
+.bottom{position:absolute;bottom:0;left:0;right:0;z-index:1000;background:#1e293b;border-top-left-radius:20px;border-top-right-radius:20px;padding:16px 16px 8px;box-shadow:0 -4px 20px rgba(0,0,0,.5)}
+.handle{width:40px;height:4px;background:#475569;border-radius:2px;margin:0 auto 12px}
+.place{display:flex;justify-content:space-between;align-items:flex-start}
+.place h2{font-size:20px;margin-bottom:4px}
+.place p{color:#94a3b8;font-size:13px}
+.weather{background:#0f172a;padding:6px 10px;border-radius:12px;font-size:12px;color:#cbd5e1}
+.actions{display:flex;gap:10px;margin:14px 0}
+.btn{flex:1;padding:12px;border-radius:12px;border:none;font-weight:600;font-size:14px;cursor:pointer}
+.btn-blue{background:#3b82f6;color:#fff}
+.btn-dark{background:#334155;color:#fff}
+.nav{display:flex;justify-content:space-around;padding:10px 0 6px;border-top:1px solid #334155;margin-top:6px}
+.nav div{text-align:center;font-size:11px;color:#94a3b8;cursor:pointer}
+.nav div.active{color:#3b82f6;font-weight:600}
+.nav span{font-size:20px;display:block;margin-bottom:2px}
+.fab{position:absolute;right:16px;bottom:220px;z-index:1000;background:#3b82f6;color:#fff;width:52px;height:52px;border-radius:50%;border:none;font-size:22px;box-shadow:0 4px 12px rgba(0,0,0,.4);cursor:pointer}
+.leaflet-control-zoom{display:none!important}
 </style>
 </head>
 <body>
-<header><h1>🚨 SA <span>Danger Hotspots</span> <span class="live">● LIVE V3</span></h1><p>Tap map to report • Everyone in SA sees it instantly</p></header>
 <div id="map"></div>
-<div class="legend">
-<span>🚨 Hijacking</span><span>💥 Crime</span><span>🚧 Pothole</span><span>✊ Protest</span><span>🚗 Accident</span><span>⚠️ Other</span>
+<div class="top">
+  <div class="search">🔍 <input id="q" placeholder="Search SA Danger Hotspots"><span>🎤</span></div>
+  <div class="pills">
+    <div class="pill active" onclick="filter('all',this)">All</div>
+    <div class="pill" onclick="filter('danger',this)">🔴 Danger</div>
+    <div class="pill" onclick="filter('safe',this)">🟢 Safe</div>
+    <div class="pill" onclick="filter('police',this)">🚓 Police</div>
+    <div class="pill" onclick="filter('road',this)">🚧 Road</div>
+    <div class="pill" onclick="filter('fun',this)">🎉 Fun</div>
+  </div>
 </div>
-<div class="controls">
-<select id="type">
-<option value="hijacking">🚨 Hijacking</option>
-<option value="crime">💥 Crime</option>
-<option value="pothole">🚧 Pothole / Bad Road</option>
-<option value="protest">✊ Protest / Road Closed</option>
-<option value="accident">🚗 Accident</option>
-<option value="other">⚠️ Other Danger</option>
-</select>
-<input id="title" placeholder="What happened? e.g. Robbery at robots" style="flex:2;min-width:180px">
-<button onclick="addPin()">+ Add Pin at Centre</button>
-<button onclick="getLocation()" style="background:#007aff">📍 My Location</button>
-<select id="filter" onchange="renderPins()" style="flex:1">
-<option value="all">Show: All Categories</option>
-<option value="hijacking">Show: Hijacking only</option>
-<option value="crime">Show: Crime only</option>
-<option value="pothole">Show: Pothole only</option>
-<option value="protest">Show: Protest only</option>
-<option value="accident">Show: Accident only</option>
-<option value="other">Show: Other only</option>
-</select>
+<button class="fab" onclick="addPin()">+</button>
+<div class="bottom">
+  <div class="handle"></div>
+  <div class="place">
+    <div><h2 id="title">Mbombela</h2><p id="sub">Tap + to add a pin • Drag map</p></div>
+    <div class="weather">☀️ 24°C</div>
+  </div>
+  <div class="actions">
+    <button class="btn btn-blue" onclick="addPin()">+ Add Pin</button>
+    <button class="btn btn-dark" onclick="myLoc()">📍 My Location</button>
+  </div>
+  <div class="nav">
+    <div class="active" onclick="nav(this)"><span>🧭</span>Explore</div>
+    <div onclick="nav(this)"><span>👤</span>You</div>
+    <div onclick="nav(this)"><span>➕</span>Contribute</div>
+  </div>
 </div>
-<div id="list"></div>
+<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
 <script>
-const firebaseConfig = {
-  apiKey: "AIzaSyAN8WYizOpBFJGt27FgcqpaANRANAJ1I-k",
-  authDomain: "sa-danger-hotspots.firebaseapp.com",
-  projectId: "sa-danger-hotspots",
-  storageBucket: "sa-danger-hotspots.firebasestorage.app",
-  messagingSenderId: "925233010598",
-  appId: "1:925233010598:web:5ba40a5a5711cf7076e167",
-  measurementId: "G-4RHXDFCTPM"
-};
-firebase.initializeApp(firebaseConfig);
-const db = firebase.firestore();
-const map = L.map('map').setView([-24.65, 30.32], 12);
+let map=L.map('map',{zoomControl:false}).setView([-25.4753,30.9694],13);
 L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png',{maxZoom:19}).addTo(map);
-let markers = {};
-let tempMarker = null;
-let allDocs = [];
-const CATS = {
-  hijacking: {label:'🚨 Hijacking', color:'#ff3b30'},
-  crime: {label:'💥 Crime', color:'#ff2d55'},
-  pothole: {label:'🚧 Pothole / Bad Road', color:'#ff9500'},
-  protest: {label:'✊ Protest / Road Closed', color:'#ffcc00'},
-  accident: {label:'🚗 Accident', color:'#007aff'},
-  other: {label:'⚠️ Other Danger', color:'#8e8e93'}
-};
-map.on('click', e => {
-  if(tempMarker) map.removeLayer(tempMarker);
-  tempMarker = L.marker(e.latlng).addTo(map).bindPopup("New pin here - fill form below").openPopup();
-  window._lat = e.latlng.lat; window._lng = e.latlng.lng;
-});
-async function addPin(){
-  const title = document.getElementById('title').value.trim();
-  const type = document.getElementById('type').value;
-  if(!title) return alert("Type what happened first");
-  const lat = window._lat || map.getCenter().lat;
-  const lng = window._lng || map.getCenter().lng;
-  await db.collection('pins').add({title, type, lat, lng, votes: 1, createdAt: firebase.firestore.FieldValue.serverTimestamp()});
-  document.getElementById('title').value = "";
-  if(tempMarker){ map.removeLayer(tempMarker); tempMarker=null; }
-  alert("Published LIVE! Everyone sees it now.");
-}
-function renderPins(){
-  const filter = document.getElementById('filter').value;
-  const list = document.getElementById('list');
-  list.innerHTML = "";
-  Object.values(markers).forEach(m=>map.removeLayer(m)); markers={};
-  let shown = 0;
-  allDocs.forEach(({id, d}) => {
-    if(filter !== 'all' && d.type !== filter) return;
-    shown++;
-    const cat = CATS[d.type] || CATS.other;
-    const color = cat.color;
-    const m = L.circleMarker([d.lat,d.lng],{radius:11,color:color,fillColor:color,fillOpacity:0.9}).addTo(map);
-    m.bindPopup(`<b>${d.title}</b><br>${cat.label} • ${d.votes||0} confirms<br><button onclick="deletePin('${id}')" style="background:#ff3b30;color:#fff;border:none;padding:8px;border-radius:8px;margin-top:6px">🗑️ Delete this pin</button>`);
-    markers[id]=m;
-    const div = document.createElement('div');
-    div.className='card'; div.style.borderLeftColor=color;
-    div.innerHTML = `<b>${d.title}</b><div class="meta">${cat.label} • ${d.votes||0} people confirmed • ${d.lat.toFixed(4)}, ${d.lng.toFixed(4)}</div><div class="vote"><button onclick="vote('${id}',${d.votes||0})">👍 Confirm (${d.votes||0})</button><button onclick="fly(${d.lat},${d.lng})">📍 View on Map</button><button onclick="deletePin('${id}')" style="background:#ff3b30">🗑️ Delete</button></div>`;
-    list.appendChild(div);
+let pins=JSON.parse(localStorage.getItem('pins')||'[]');
+let cat='all';
+function draw(){
+  map.eachLayer(l=>{if(l instanceof L.Marker)map.removeLayer(l)});
+  pins.forEach((p,i)=>{
+    if(cat!=='all'&&p.cat!==cat)return;
+    let c=p.cat==='danger'?'🔴':p.cat==='safe'?'🟢':p.cat==='police'?'🚓':p.cat==='road'?'🚧':'🎉';
+    L.marker([p.lat,p.lng]).addTo(map).bindPopup(`<b>${c} ${p.cat}</b><br>${p.text}<br><button onclick="del(${i})">Delete</button>`);
   });
-  if(shown===0) list.innerHTML = "<p style='color:#aaa'>No pins in this category yet. Be the first!</p>";
 }
-db.collection('pins').orderBy('createdAt','desc').onSnapshot(snap => {
-  allDocs = [];
-  snap.forEach(doc => { allDocs.push({id: doc.id, d: doc.data()}); });
-  renderPins();
-});
-async function vote(id, cur){ await db.collection('pins').doc(id).update({votes: cur+1}); }
-async function deletePin(id){
-  const pass = prompt("Enter delete password:");
-  if(pass !== "1992Feb01"){ alert("Wrong password! Only owner can delete."); return; }
-  if(!confirm("Delete this pin for everyone?")) return;
-  await db.collection('pins').doc(id).delete();
-  alert("Deleted! Refreshing...");
-  location.reload();
+function filter(c,el){cat=c;document.querySelectorAll('.pill').forEach(x=>x.classList.remove('active'));el.classList.add('active');draw();}
+function nav(el){document.querySelectorAll('.nav div').forEach(x=>x.classList.remove('active'));el.classList.add('active');}
+function addPin(){
+  let c=map.getCenter();
+  let t=prompt('What is here?','Danger / Safe / Fun spot');
+  if(!t)return;
+  let cc=prompt('Category? danger / safe / police / road / fun','danger')||'danger';
+  pins.push({lat:c.lat,lng:c.lng,text:t,cat:cc.toLowerCase()});
+  localStorage.setItem('pins',JSON.stringify(pins));draw();
+  document.getElementById('title').textContent=t;
+  document.getElementById('sub').textContent='Pin added! Tap marker to view';
 }
-function getLocation(){
-  if(!navigator.geolocation) return alert("GPS not supported on this phone");
-  navigator.geolocation.getCurrentPosition(pos => {
-    const lat = pos.coords.latitude;
-    const lng = pos.coords.longitude;
-    window._lat = lat; window._lng = lng;
-    map.flyTo([lat,lng], 15);
-    if(tempMarker) map.removeLayer(tempMarker);
-    tempMarker = L.marker([lat,lng]).addTo(map).bindPopup("You are here - fill form below").openPopup();
-    alert("GPS found! Now type what happened and tap + Add Pin");
-  }, () => alert("GPS blocked - allow location in browser settings"));
-}
-function fly(lat,lng){ map.flyTo([lat,lng],15); window.scrollTo({top:0,behavior:'smooth'}); }
+function del(i){pins.splice(i,1);localStorage.setItem('pins',JSON.stringify(pins));draw();}
+function myLoc(){navigator.geolocation.getCurrentPosition(p=>{map.setView([p.coords.latitude,p.coords.longitude],15);document.getElementById('title').textContent='Your Location';document.getElementById('sub').textContent='You are here!';});}
+draw();
 </script>
 </body>
 </html>
