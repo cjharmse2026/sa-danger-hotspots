@@ -129,7 +129,8 @@ async function deletePin(id){
   if(pass !== "1992Feb01"){ alert("Wrong password! Only owner can delete."); return; }
   if(!confirm("Delete this pin for everyone?")) return;
   await db.collection('pins').doc(id).delete();
-  alert("Deleted!");
+  alert("Deleted! Refreshing...");
+  location.reload();
 }
 function getLocation(){
   if(!navigator.geolocation) return alert("GPS not supported on this phone");
