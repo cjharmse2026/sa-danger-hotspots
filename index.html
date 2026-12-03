@@ -12,7 +12,6 @@ body{background:#0f172a;color:#fff;height:100vh;overflow:hidden}
 .top{position:absolute;top:0;left:0;right:0;z-index:1000;padding:12px;background:linear-gradient(180deg,rgba(15,23,42,.95),rgba(15,23,42,.7),transparent)}
 .search{background:#1e293b;border-radius:999px;display:flex;align-items:center;padding:10px 16px;gap:10px;border:1px solid #334155}
 .search input{flex:1;background:transparent;border:none;color:#fff;font-size:15px;outline:none}
-.search input::placeholder{color:#94a3b8}
 .pills{display:flex;gap:8px;overflow-x:auto;padding:12px 0 4px;scrollbar-width:none}
 .pills::-webkit-scrollbar{display:none}
 .pill{background:#1e293b;border:1px solid #334155;color:#e2e8f0;padding:8px 14px;border-radius:999px;font-size:13px;white-space:nowrap;cursor:pointer}
@@ -52,7 +51,7 @@ body{background:#0f172a;color:#fff;height:100vh;overflow:hidden}
 <div class="bottom">
   <div class="handle"></div>
   <div class="place">
-    <div><h2 id="title">Mbombela</h2><p id="sub">Tap + to add a pin • Drag map</p></div>
+    <div><h2 id="title">Littleton</h2><p id="sub">Tap + to add a pin • Police stations shown</p></div>
     <div class="weather">☀️ 24°C</div>
   </div>
   <div class="actions">
@@ -67,12 +66,38 @@ body{background:#0f172a;color:#fff;height:100vh;overflow:hidden}
 </div>
 <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
 <script>
-let map=L.map('map',{zoomControl:false}).setView([-25.4753,30.9694],13);
+let map=L.map('map',{zoomControl:false}).setView([-25.861,28.186],13);
 L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png',{maxZoom:19}).addTo(map);
 let pins=JSON.parse(localStorage.getItem('pins')||'[]');
 let cat='all';
+let police=[
+ {name:"Littleton SAPS",lat:-25.861,lng:28.186},
+ {name:"Centurion SAPS",lat:-25.860,lng:28.189},
+ {name:"Pretoria Central SAPS",lat:-25.7479,lng:28.2293},
+ {name:"Pretoria North SAPS",lat:-25.635,lng:28.165},
+ {name:"Brooklyn SAPS",lat:-25.746,lng:28.261},
+ {name:"Johannesburg Central SAPS",lat:-26.2041,lng:28.0473},
+ {name:"Sandton SAPS",lat:-26.1076,lng:28.0567},
+ {name:"Soweto SAPS",lat:-26.2485,lng:27.8540},
+ {name:"Cape Town Central SAPS",lat:-33.9249,lng:18.4241},
+ {name:"Bellville SAPS",lat:-33.899,lng:18.629},
+ {name:"Durban Central SAPS",lat:-29.8587,lng:31.0218},
+ {name:"Pietermaritzburg SAPS",lat:-29.6006,lng:30.3794},
+ {name:"Bloemfontein Central SAPS",lat:-29.118,lng:26.214},
+ {name:"Port Elizabeth Central SAPS",lat:-33.9608,lng:25.6022},
+ {name:"East London SAPS",lat:-33.0153,lng:27.9116},
+ {name:"Polokwane SAPS",lat:-23.9045,lng:29.4689},
+ {name:"Mbombela SAPS",lat:-25.4753,lng:30.9694},
+ {name:"Rustenburg SAPS",lat:-25.6667,lng:27.25},
+ {name:"Kimberley SAPS",lat:-28.7282,lng:24.7499},
+ {name:"Mahikeng SAPS",lat:-25.865,lng:25.64}
+];
 function draw(){
   map.eachLayer(l=>{if(l instanceof L.Marker)map.removeLayer(l)});
+  police.forEach(p=>{
+    if(cat!=='all'&&cat!=='police')return;
+    L.marker([p.lat,p.lng],{icon:L.divIcon({html:'🚓',className:'',iconSize:[24,24]})}).addTo(map).bindPopup(`<b>🚓 ${p.name}</b><br>Police Station`);
+  });
   pins.forEach((p,i)=>{
     if(cat!=='all'&&p.cat!==cat)return;
     let c=p.cat==='danger'?'🔴':p.cat==='safe'?'🟢':p.cat==='police'?'🚓':p.cat==='road'?'🚧':'🎉';
