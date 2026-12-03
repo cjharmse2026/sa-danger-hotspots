@@ -1,150 +1,65 @@
 <!DOCTYPE html>
-<html lang="en">
+<html>
 <head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>SA Danger Hotspots - LIVE V3</title>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>🚨 Burgersfort Alerts</title>
 <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css"/>
-<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
-<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
-<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
 <style>
-*{box-sizing:border-box}body{margin:0;font-family:system-ui,sans-serif;background:#0f1115;color:#fff}
-header{padding:12px 14px;background:#161a22;position:sticky;top:0;z-index:10}
-h1{margin:0;font-size:20px}h1 span{color:#ff3b30}
-p{margin:4px 0 0;color:#aaa;font-size:13px}
-#map{height:52vh;width:100%}
-.controls{padding:12px;display:flex;gap:8px;flex-wrap:wrap;background:#161a22}
-select,input,button{padding:11px;border-radius:10px;border:1px solid #333;background:#222;color:#fff;font-size:15px}
-button{background:#ff3b30;border:none;font-weight:700;flex:1}
-#list{padding:12px}
-.card{background:#1c212b;border-radius:12px;padding:12px;margin-bottom:10px;border-left:4px solid #ff3b30}
-.card b{font-size:16px}.meta{color:#aaa;font-size:12px}
-.vote{display:flex;gap:8px;margin-top:8px}
-.vote button{background:#2a2f3a;padding:8px;flex:1}
-.live{color:#00e676;font-size:12px}
-.legend{display:flex;gap:6px;flex-wrap:wrap;padding:8px 12px;background:#161a22;font-size:12px}
-.legend span{background:#222;padding:5px 8px;border-radius:20px}
+    * { box-sizing: border-box; }
+  body { margin:0; font-family: 'Segoe UI', sans-serif; background: linear-gradient(135deg, #667eea 0%, #764ba2 100%); }
+  #map { height: 55vh; border-bottom: 4px solid #fff; }
+  .panel { background: linear-gradient(180deg, #1a1a2e, #16213e); padding: 16px; border-radius: 24px 24px 0 0; margin-top: -20px; position: relative; z-index: 10; box-shadow: 0 -4px 20px rgba(0,0,0,0.3); }
+  .chips { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 12px; }
+  .chip { background: #fff; border: none; padding: 10px 14px; border-radius: 20px; font-weight: bold; cursor: pointer; font-size: 14px; box-shadow: 0 2px 8px rgba(0,0,0,0.2); }
+  .chip:active { transform: scale(0.95); }
+  select, input { width: 100%; padding: 14px; border-radius: 14px; border: none; font-size: 16px; margin-bottom: 10px; background: #fff; }
+  .row { display: flex; gap: 10px; }
+  .btn { flex: 1; padding: 16px; border: none; border-radius: 14px; font-weight: bold; font-size: 16px; cursor: pointer; color: white; }
+  .btn-red { background: linear-gradient(45deg, #ff416c, #ff4b2b); box-shadow: 0 4px 15px rgba(255,65,108,0.4); }
+  .btn-blue { background: linear-gradient(45deg, #00c6ff, #0072ff); box-shadow: 0 4px 15px rgba(0,198,255,0.4); }
+  .btn:active { transform: scale(0.97); }
+  .empty { color: #fff; text-align: center; padding: 12px; font-size: 15px; }
+  h2 { color: #fff; text-align: center; margin: 0 0 12px 0; font-size: 22px; }
 </style>
 </head>
 <body>
-<header><h1>🚨 SA <span>Danger Hotspots</span> <span class="live">● LIVE V3</span></h1><p>Tap map to report • Everyone in SA sees it instantly</p></header>
+
 <div id="map"></div>
-<div class="legend">
-<span>🚨 Hijacking</span><span>💥 Crime</span><span>🚧 Pothole</span><span>✊ Protest</span><span>🚗 Accident</span><span>⚠️ Other</span>
+
+<div class="panel">
+  <h2>🚨 Burgersfort Alerts</h2>
+  <div class="chips">
+    <button class="chip" onclick="setCat('Hijacking')">🚨 Hijacking</button>
+    <button class="chip" onclick="setCat('Crime')">💥 Crime</button>
+    <button class="chip" onclick="setCat('Pothole')">🚧 Pothole</button>
+    <button class="chip" onclick="setCat('Protest')">✊ Protest</button>
+    <button class="chip" onclick="setCat('Accident')">🚗 Accident</button>
+    <button class="chip" onclick="setCat('Other')">⚠️ Other</button>
+  </div>
+  <select id="cat">
+    <option>🚨 Hijacking</option>
+    <option>💥 Crime</option>
+    <option>🚧 Pothole</option>
+    <option>✊ Protest</option>
+    <option>🚗 Accident</option>
+    <option>⚠️ Other</option>
+  </select>
+  <div class="row">
+    <input id="desc" placeholder="What happened? e.g. Robbery...">
+    <button class="btn btn-red" onclick="addPin()">+ Add Pin</button>
+  </div>
+  <div class="row">
+    <button class="btn btn-blue" onclick="myLocation()">📍 My Location</button>
+    <select id="filter" onchange="loadPins()"><option>Show: All Categories</option></select>
+  </div>
+  <div class="empty" id="list">No pins yet. Be the first! 🎉</div>
 </div>
-<div class="controls">
-<select id="type">
-<option value="hijacking">🚨 Hijacking</option>
-<option value="crime">💥 Crime</option>
-<option value="pothole">🚧 Pothole / Bad Road</option>
-<option value="protest">✊ Protest / Road Closed</option>
-<option value="accident">🚗 Accident</option>
-<option value="other">⚠️ Other Danger</option>
-</select>
-<input id="title" placeholder="What happened? e.g. Robbery at robots" style="flex:2;min-width:180px">
-<button onclick="addPin()">+ Add Pin at Centre</button>
-<button onclick="getLocation()" style="background:#007aff">📍 My Location</button>
-<select id="filter" onchange="renderPins()" style="flex:1">
-<option value="all">Show: All Categories</option>
-<option value="hijacking">Show: Hijacking only</option>
-<option value="crime">Show: Crime only</option>
-<option value="pothole">Show: Pothole only</option>
-<option value="protest">Show: Protest only</option>
-<option value="accident">Show: Accident only</option>
-<option value="other">Show: Other only</option>
-</select>
-</div>
-<div id="list"></div>
+
+<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
 <script>
-const firebaseConfig = {
-  apiKey: "AIzaSyAN8WYizOpBFJGt27FgcqpaANRANAJ1I-k",
-  authDomain: "sa-danger-hotspots.firebaseapp.com",
-  projectId: "sa-danger-hotspots",
-  storageBucket: "sa-danger-hotspots.firebasestorage.app",
-  messagingSenderId: "925233010598",
-  appId: "1:925233010598:web:5ba40a5a5711cf7076e167",
-  measurementId: "G-4RHXDFCTPM"
-};
-firebase.initializeApp(firebaseConfig);
-const db = firebase.firestore();
-const map = L.map('map').setView([-24.65, 30.32], 12);
-L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png',{maxZoom:19}).addTo(map);
-let markers = {};
-let tempMarker = null;
-let allDocs = [];
-const CATS = {
-  hijacking: {label:'🚨 Hijacking', color:'#ff3b30'},
-  crime: {label:'💥 Crime', color:'#ff2d55'},
-  pothole: {label:'🚧 Pothole / Bad Road', color:'#ff9500'},
-  protest: {label:'✊ Protest / Road Closed', color:'#ffcc00'},
-  accident: {label:'🚗 Accident', color:'#007aff'},
-  other: {label:'⚠️ Other Danger', color:'#8e8e93'}
-};
-map.on('click', e => {
-  if(tempMarker) map.removeLayer(tempMarker);
-  tempMarker = L.marker(e.latlng).addTo(map).bindPopup("New pin here - fill form below").openPopup();
-  window._lat = e.latlng.lat; window._lng = e.latlng.lng;
-});
-async function addPin(){
-  const title = document.getElementById('title').value.trim();
-  const type = document.getElementById('type').value;
-  if(!title) return alert("Type what happened first");
-  const lat = window._lat || map.getCenter().lat;
-  const lng = window._lng || map.getCenter().lng;
-  await db.collection('pins').add({title, type, lat, lng, votes: 1, createdAt: firebase.firestore.FieldValue.serverTimestamp()});
-  document.getElementById('title').value = "";
-  if(tempMarker){ map.removeLayer(tempMarker); tempMarker=null; }
-  alert("Published LIVE! Everyone sees it now.");
-}
-function renderPins(){
-  const filter = document.getElementById('filter').value;
-  const list = document.getElementById('list');
-  list.innerHTML = "";
-  Object.values(markers).forEach(m=>map.removeLayer(m)); markers={};
-  let shown = 0;
-  allDocs.forEach(({id, d}) => {
-    if(filter !== 'all' && d.type !== filter) return;
-    shown++;
-    const cat = CATS[d.type] || CATS.other;
-    const color = cat.color;
-    const m = L.circleMarker([d.lat,d.lng],{radius:11,color:color,fillColor:color,fillOpacity:0.9}).addTo(map);
-    m.bindPopup(`<b>${d.title}</b><br>${cat.label} • ${d.votes||0} confirms<br><button onclick="deletePin('${id}')" style="background:#ff3b30;color:#fff;border:none;padding:8px;border-radius:8px;margin-top:6px">🗑️ Delete this pin</button>`);
-    markers[id]=m;
-    const div = document.createElement('div');
-    div.className='card'; div.style.borderLeftColor=color;
-    div.innerHTML = `<b>${d.title}</b><div class="meta">${cat.label} • ${d.votes||0} people confirmed • ${d.lat.toFixed(4)}, ${d.lng.toFixed(4)}</div><div class="vote"><button onclick="vote('${id}',${d.votes||0})">👍 Confirm (${d.votes||0})</button><button onclick="fly(${d.lat},${d.lng})">📍 View on Map</button><button onclick="deletePin('${id}')" style="background:#ff3b30">🗑️ Delete</button></div>`;
-    list.appendChild(div);
-  });
-  if(shown===0) list.innerHTML = "<p style='color:#aaa'>No pins in this category yet. Be the first!</p>";
-}
-db.collection('pins').orderBy('createdAt','desc').onSnapshot(snap => {
-  allDocs = [];
-  snap.forEach(doc => { allDocs.push({id: doc.id, d: doc.data()}); });
-  renderPins();
-});
-async function vote(id, cur){ await db.collection('pins').doc(id).update({votes: cur+1}); }
-async function deletePin(id){
-  const pass = prompt("Enter delete password:");
-  if(pass !== "1992Feb01"){ alert("Wrong password! Only owner can delete."); return; }
-  if(!confirm("Delete this pin for everyone?")) return;
-  await db.collection('pins').doc(id).delete();
-  alert("Deleted! Refreshing...");
-  location.reload();
-}
-function getLocation(){
-  if(!navigator.geolocation) return alert("GPS not supported on this phone");
-  navigator.geolocation.getCurrentPosition(pos => {
-    const lat = pos.coords.latitude;
-    const lng = pos.coords.longitude;
-    window._lat = lat; window._lng = lng;
-    map.flyTo([lat,lng], 15);
-    if(tempMarker) map.removeLayer(tempMarker);
-    tempMarker = L.marker([lat,lng]).addTo(map).bindPopup("You are here - fill form below").openPopup();
-    alert("GPS found! Now type what happened and tap + Add Pin");
-  }, () => alert("GPS blocked - allow location in browser settings"));
-}
-function fly(lat,lng){ map.flyTo([lat,lng],15); window.scrollTo({top:0,behavior:'smooth'}); }
+  // Jou bestaande Firebase + map code bly hier onder - plak jou ou <script> hier
+  // As jy nie weet nie, stuur my jou ou code en ek sit dit in!
 </script>
 </body>
 </html>
