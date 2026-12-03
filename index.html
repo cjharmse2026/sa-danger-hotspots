@@ -16,7 +16,7 @@ body{background:#0f172a;color:#fff;height:100vh;overflow:hidden}
 .pills::-webkit-scrollbar{display:none}
 .pill{background:#1e293b;border:1px solid #334155;color:#e2e8f0;padding:8px 14px;border-radius:999px;font-size:13px;white-space:nowrap;cursor:pointer}
 .pill.active{background:#3b82f6;border-color:#3b82f6;color:#fff;font-weight:600}
-.bottom{position:absolute;bottom:0;left:0;right:0;z-index:1000;background:#1e293b;border-top-left-radius:20px;border-top-right-radius:20px;padding:16px 16px 8px;box-shadow:0 -4px 20px rgba(0,0,0,.5);transition:.3s}
+.bottom{position:absolute;bottom:0;left:0;right:0;z-index:1000;background:#1e293b;border-top-left-radius:20px;border-top-right-radius:20px;padding:16px 16px 8px;box-shadow:0 -4px 20px rgba(0,0,0,.5);max-height:65vh;overflow-y:auto}
 .handle{width:40px;height:4px;background:#475569;border-radius:2px;margin:0 auto 12px}
 .place{display:flex;justify-content:space-between;align-items:flex-start}
 .place h2{font-size:20px;margin-bottom:4px}
@@ -27,7 +27,7 @@ body{background:#0f172a;color:#fff;height:100vh;overflow:hidden}
 .btn-blue{background:#3b82f6;color:#fff}
 .btn-dark{background:#334155;color:#fff}
 .btn-teal{background:#0e7490;color:#fff}
-.nav{display:flex;justify-content:space-around;padding:10px 0 6px;border-top:1px solid #334155;margin-top:6px}
+.nav{display:flex;justify-content:space-around;padding:10px 0 6px;border-top:1px solid #334155;margin-top:6px;position:sticky;bottom:0;background:#1e293b}
 .nav div{text-align:center;font-size:11px;color:#94a3b8;cursor:pointer}
 .nav div.active{color:#3b82f6;font-weight:600}
 .nav span{font-size:20px;display:block;margin-bottom:2px}
@@ -37,6 +37,16 @@ body{background:#0f172a;color:#fff;height:100vh;overflow:hidden}
 .police-card.show{display:block}
 .close{position:absolute;top:12px;right:12px;background:#334155;border:none;color:#fff;width:36px;height:36px;border-radius:50%;font-size:18px;cursor:pointer}
 .open{color:#4ade80;font-weight:600}
+.you-row{display:flex;align-items:center;gap:14px;padding:14px 0;border-bottom:1px solid #334155;cursor:pointer}
+.you-row span{font-size:22px}
+.you-row h3{font-size:16px}
+.you-row p{color:#94a3b8;font-size:13px}
+.visited{display:flex;gap:10px;overflow-x:auto;padding:10px 0}
+.vcard{min-width:150px;height:110px;border-radius:14px;background:linear-gradient(135deg,#0ea5e9,#1e3a8a);display:flex;align-items:flex-end;padding:10px;font-weight:700}
+.vcard2{background:linear-gradient(135deg,#334155,#0f172a)}
+.timeline-btns{display:flex;justify-content:center;gap:30px;margin:14px 0}
+.tbtn{text-align:center;color:#67e8f9}
+.tbtn div{width:52px;height:52px;border-radius:50%;background:#164e63;display:flex;align-items:center;justify-content:center;font-size:22px;margin:0 auto 6px}
 </style>
 </head>
 <body>
@@ -76,11 +86,33 @@ body{background:#0f172a;color:#fff;height:100vh;overflow:hidden}
       <button class="btn btn-teal" onclick="call()">📞 Call</button>
       <button class="btn btn-teal" onclick="share()">↗ Share</button>
     </div>
+    <button class="btn btn-dark" style="width:100%" onclick="fav()">⭐ Save to Favorites</button>
+  </div>
+  <div id="youView" style="display:none">
+    <h2 style="font-size:24px;margin-bottom:10px">You</h2>
+    <div class="you-row" onclick="showFav()"><span>❤️</span><div><h3>Favorites</h3><p id="favCount">Private • 0 places</p></div></div>
+    <div class="you-row" onclick="showLabeled()"><span>🏷️</span><div><h3>Labeled</h3><p id="labCount">Private • 0 places</p></div></div>
+    <div style="text-align:center;padding:10px;color:#cbd5e1;cursor:pointer" onclick="toggleMore()">⌄ More</div>
+    <div id="more" style="display:none">
+      <h3 style="margin:10px 0">Visited</h3>
+      <p style="color:#94a3b8;font-size:13px">From your Timeline</p>
+      <div class="visited">
+        <div class="vcard" onclick="showTimeline('Yesterday')">Yesterday</div>
+        <div class="vcard vcard2" onclick="showTimeline('December')">December</div>
+        <div class="vcard" onclick="showTimeline('Today')">Today</div>
+      </div>
+      <p style="text-align:center;color:#67e8f9;margin:10px 0;cursor:pointer" onclick="showTimeline('All')">Explore Timeline</p>
+      <div class="timeline-btns">
+        <div class="tbtn" onclick="showTimeline('All')"><div>📈</div>Timeline</div>
+        <div class="tbtn" onclick="closeYou()"><div>🗺️</div>Maps</div>
+      </div>
+      <div id="timelineList" style="margin-top:10px"></div>
+    </div>
   </div>
   <div class="nav">
-    <div class="active" onclick="nav(this)"><span>🧭</span>Explore</div>
-    <div onclick="nav(this)"><span>👤</span>You</div>
-    <div onclick="nav(this)"><span>➕</span>Contribute</div>
+    <div class="active" onclick="nav(this,'explore')"><span>🧭</span>Explore</div>
+    <div onclick="nav(this,'you')"><span>👤</span>You</div>
+    <div onclick="nav(this,'contribute')"><span>➕</span>Contribute</div>
   </div>
 </div>
 <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
@@ -88,6 +120,8 @@ body{background:#0f172a;color:#fff;height:100vh;overflow:hidden}
 let map=L.map('map',{zoomControl:false}).setView([-25.861,28.186],13);
 L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png',{maxZoom:19}).addTo(map);
 let pins=JSON.parse(localStorage.getItem('pins')||'[]');
+let favs=JSON.parse(localStorage.getItem('favs')||'[]');
+let visited=JSON.parse(localStorage.getItem('visited')||'[]');
 let cat='all', selected=null, myPos=null;
 let police=[
  {name:"SAPS Lyttelton Police Station",lat:-25.861,lng:28.186,addr:"246 Basden Ave",phone:"0126640000"},
@@ -138,14 +172,58 @@ let police=[
 function dist(a,b,c,d){let R=6371,dr=(c-a)*Math.PI/180,dl=(d-b)*Math.PI/180,x=Math.sin(dr/2)**2+Math.cos(a*Math.PI/180)*Math.cos(c*Math.PI/180)*Math.sin(dl/2)**2;return (R*2*Math.atan2(Math.sqrt(x),Math.sqrt(1-x))).toFixed(1).replace('.',',')+' km';}
 function showPolice(p){
   selected=p;
+  visited.unshift({name:p.name,lat:p.lat,lng:p.lng,time:new Date().toLocaleString()});
+  localStorage.setItem('visited',JSON.stringify(visited.slice(0,50)));
   document.getElementById('pName').textContent=p.name;
   document.getElementById('pAddr').textContent=p.addr;
   document.getElementById('pDist').textContent=myPos?dist(myPos.lat,myPos.lng,p.lat,p.lng):'1,9 km';
   document.getElementById('homeView').style.display='none';
+  document.getElementById('youView').style.display='none';
   document.getElementById('policeView').classList.add('show');
   map.setView([p.lat,p.lng],15);
 }
 function closePolice(){document.getElementById('homeView').style.display='block';document.getElementById('policeView').classList.remove('show');selected=null;}
+function directions(){if(selected)window.open(`https://www.google.com/maps/dir/?api=1&destination=${selected.lat},${selected.lng}`);}
+function call(){if(selected)window.location.href=`tel:${selected.phone}`;}
+function share(){if(selected&&navigator.share)navigator.share({title:selected.name,text:selected.addr,url:`https://www.google.com/maps/search/?api=1&query=${selected.lat},${selected.lng}`});else alert(selected.name+' - '+selected.addr);}
+function fav(){if(!selected)return;if(!favs.find(f=>f.name===selected.name)){favs.push(selected);localStorage.setItem('favs',JSON.stringify(favs));alert('Saved to Favorites!');updateYou();}}
+function updateYou(){document.getElementById('favCount').textContent='Private • '+favs.length+' places';document.getElementById('labCount').textContent='Private • '+pins.length+' places';}
+function showFav(){alert(favs.length?favs.map(f=>f.name).join('\n'):'No favorites yet - tap a police station and Save to Favorites');}
+function showLabeled(){alert(pins.length?pins.map(p=>p.text).join('\n'):'No labeled places yet - tap + Add Pin');}
+function toggleMore(){let m=document.getElementById('more');m.style.display=m.style.display==='none'?'block':'none';}
+function showTimeline(f){let list=document.getElementById('timelineList');if(!visited.length){list.innerHTML='<p style="color:#94a3b8">No visits yet - tap a police station to start your Timeline</p>';return;}list.innerHTML=visited.slice(0,10).map(v=>`<div style="padding:8px 0;border-bottom:1px solid #334155">📍 ${v.name}<br><small style="color:#94a3b8">${v.time}</small></div>`).join('');}
+function closeYou(){document.getElementById('youView').style.display='none';document.getElementById('homeView').style.display='block';document.querySelectorAll('.nav div')[0].classList.add('active');document.querySelectorAll('.nav div')[1].classList.remove('active');}
+function draw(){
+  map.eachLayer(l=>{if(l instanceof L.Marker)map.removeLayer(l)});
+  police.forEach(p=>{
+    if(cat!=='all'&&cat!=='police')return;
+    let m=L.marker([p.lat,p.lng],{icon:L.divIcon({html:'🚓',className:'',iconSize:[28,28]})}).addTo(map);
+    m.on('click',()=>showPolice(p));
+  });
+  pins.forEach((p,i)=>{
+    if(cat!=='all'&&p.cat!==cat)return;
+    let c=p.cat==='danger'?'🔴':p.cat==='safe'?'🟢':p.cat==='police'?'🚓':p.cat==='road'?'🚧':'🎉';
+    L.marker([p.lat,p.lng]).addTo(map).bindPopup(`<b>${c} ${p.cat}</b><br>${p.text}<br><button onclick="del(${i})">Delete</button>`);
+  });
+}
+function filter(c,el){cat=c;document.querySelectorAll('.pill').forEach(x=>x.classList.remove('active'));el.classList.add('active');draw();}
+function nav(el,type){document.querySelectorAll('.nav div').forEach(x=>x.classList.remove('active'));el.classList.add('active');if(type==='you'){document.getElementById('homeView').style.display='none';document.getElementById('policeView').classList.remove('show');document.getElementById('youView').style.display='block';updateYou();}else if(type==='explore'){document.getElementById('youView').style.display='none';document.getElementById('homeView').style.display='block';}else{addPin();}}
+function addPin(){
+  let c=map.getCenter();
+  let t=prompt('What is here?','Danger / Safe / Fun spot');
+  if(!t)return;
+  let cc=prompt('Category? danger / safe / police / road / fun','danger')||'danger';
+  pins.push({lat:c.lat,lng:c.lng,text:t,cat:cc.toLowerCase()});
+  localStorage.setItem('pins',JSON.stringify(pins));draw();updateYou();
+  document.getElementById('title').textContent=t;
+  document.getElementById('sub').textContent='Pin added! Tap marker to view';
+}
+function del(i){pins.splice(i,1);localStorage.setItem('pins',JSON.stringify(pins));draw();updateYou();}
+function myLoc(){navigator.geolocation.getCurrentPosition(p=>{myPos={lat:p.coords.latitude,lng:p.coords.longitude};map.setView([p.coords.latitude,p.coords.longitude],15);document.getElementById('title').textContent='Your Location';document.getElementById('sub').textContent='You are here!';});}
+draw();updateYou();
+</script>
+</body>
+</html>ove('show');selected=null;}
 function directions(){if(selected)window.open(`https://www.google.com/maps/dir/?api=1&destination=${selected.lat},${selected.lng}`);}
 function call(){if(selected)window.location.href=`tel:${selected.phone}`;}
 function share(){if(selected&&navigator.share)navigator.share({title:selected.name,text:selected.addr,url:`https://www.google.com/maps/search/?api=1&query=${selected.lat},${selected.lng}`});else alert(selected.name+' - '+selected.addr);}
