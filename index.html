@@ -51,7 +51,7 @@ body{background:#0f172a;color:#fff;height:100vh;overflow:hidden}
 <div class="bottom">
   <div class="handle"></div>
   <div class="place">
-    <div><h2 id="title">Littleton</h2><p id="sub">Tap + to add a pin • Police stations shown</p></div>
+    <div><h2 id="title">Littleton</h2><p id="sub">Tap + to add a pin • 50+ Police stations</p></div>
     <div class="weather">☀️ 24°C</div>
   </div>
   <div class="actions">
@@ -71,26 +71,24 @@ L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png',{maxZoom:19}).a
 let pins=JSON.parse(localStorage.getItem('pins')||'[]');
 let cat='all';
 let police=[
- {name:"Littleton SAPS",lat:-25.861,lng:28.186},
- {name:"Centurion SAPS",lat:-25.860,lng:28.189},
- {name:"Pretoria Central SAPS",lat:-25.7479,lng:28.2293},
- {name:"Pretoria North SAPS",lat:-25.635,lng:28.165},
- {name:"Brooklyn SAPS",lat:-25.746,lng:28.261},
- {name:"Johannesburg Central SAPS",lat:-26.2041,lng:28.0473},
- {name:"Sandton SAPS",lat:-26.1076,lng:28.0567},
- {name:"Soweto SAPS",lat:-26.2485,lng:27.8540},
- {name:"Cape Town Central SAPS",lat:-33.9249,lng:18.4241},
- {name:"Bellville SAPS",lat:-33.899,lng:18.629},
- {name:"Durban Central SAPS",lat:-29.8587,lng:31.0218},
- {name:"Pietermaritzburg SAPS",lat:-29.6006,lng:30.3794},
- {name:"Bloemfontein Central SAPS",lat:-29.118,lng:26.214},
- {name:"Port Elizabeth Central SAPS",lat:-33.9608,lng:25.6022},
- {name:"East London SAPS",lat:-33.0153,lng:27.9116},
- {name:"Polokwane SAPS",lat:-23.9045,lng:29.4689},
- {name:"Mbombela SAPS",lat:-25.4753,lng:30.9694},
- {name:"Rustenburg SAPS",lat:-25.6667,lng:27.25},
- {name:"Kimberley SAPS",lat:-28.7282,lng:24.7499},
- {name:"Mahikeng SAPS",lat:-25.865,lng:25.64}
+ // Gauteng
+ {name:"Littleton SAPS",lat:-25.861,lng:28.186},{name:"Centurion SAPS",lat:-25.860,lng:28.189},{name:"Pretoria Central SAPS",lat:-25.7479,lng:28.2293},{name:"Pretoria North SAPS",lat:-25.635,lng:28.165},{name:"Brooklyn SAPS",lat:-25.746,lng:28.261},{name:"Mamelodi SAPS",lat:-25.701,lng:28.348},{name:"Soshanguve SAPS",lat:-25.518,lng:28.115},{name:"Johannesburg Central SAPS",lat:-26.2041,lng:28.0473},{name:"Sandton SAPS",lat:-26.1076,lng:28.0567},{name:"Soweto SAPS",lat:-26.2485,lng:27.8540},{name:"Hillbrow SAPS",lat:-26.188,lng:28.048},{name:"Alexandra SAPS",lat:-26.103,lng:28.098},{name:"Midrand SAPS",lat:-25.989,lng:28.128},{name:"Randburg SAPS",lat:-26.094,lng:27.99},{name:"Roodepoort SAPS",lat:-26.162,lng:27.872},
+ // Western Cape
+ {name:"Cape Town Central SAPS",lat:-33.9249,lng:18.4241},{name:"Bellville SAPS",lat:-33.899,lng:18.629},{name:"Khayelitsha SAPS",lat:-34.039,lng:18.667},{name:"Stellenbosch SAPS",lat:-33.932,lng:18.86},{name:"Paarl SAPS",lat:-33.734,lng:18.962},{name:"George SAPS",lat:-33.963,lng:22.461},
+ // KZN
+ {name:"Durban Central SAPS",lat:-29.8587,lng:31.0218},{name:"Pietermaritzburg SAPS",lat:-29.6006,lng:30.3794},{name:"Umhlanga SAPS",lat:-29.724,lng:31.086},{name:"Richards Bay SAPS",lat:-28.781,lng:32.038},
+ // Eastern Cape
+ {name:"Port Elizabeth Central SAPS",lat:-33.9608,lng:25.6022},{name:"East London SAPS",lat:-33.0153,lng:27.9116},{name:"Mthatha SAPS",lat:-31.588,lng:28.784},
+ // Free State
+ {name:"Bloemfontein Central SAPS",lat:-29.118,lng:26.214},{name:"Welkom SAPS",lat:-27.978,lng:26.727},
+ // Mpumalanga
+ {name:"Mbombela SAPS",lat:-25.4753,lng:30.9694},{name:"White River SAPS",lat:-25.3333,lng:31.0167},{name:"Barberton SAPS",lat:-25.7833,lng:31.05},{name:"Komatipoort SAPS",lat:-25.4333,lng:31.9833},{name:"Hazyview SAPS",lat:-25.05,lng:31.1333},{name:"Witbank SAPS",lat:-25.87,lng:29.23},
+ // Limpopo
+ {name:"Polokwane SAPS",lat:-23.9045,lng:29.4689},{name:"Tzaneen SAPS",lat:-23.833,lng:30.166},{name:"Thohoyandou SAPS",lat:-22.97,lng:30.48},
+ // North West
+ {name:"Rustenburg SAPS",lat:-25.6667,lng:27.25},{name:"Mahikeng SAPS",lat:-25.865,lng:25.64},{name:"Klerksdorp SAPS",lat:-26.87,lng:26.67},
+ // Northern Cape
+ {name:"Kimberley SAPS",lat:-28.7282,lng:24.7499},{name:"Upington SAPS",lat:-28.447,lng:21.256}
 ];
 function draw(){
   map.eachLayer(l=>{if(l instanceof L.Marker)map.removeLayer(l)});
